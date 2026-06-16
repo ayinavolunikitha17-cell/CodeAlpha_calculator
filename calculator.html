@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scientific Calculator</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+}
+
+/* subtle iOS glow background */
+body::before{
+  content:"";
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:
+    radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 50%),
+    radial-gradient(circle at bottom, rgba(255,149,0,0.15), transparent 60%);
+  z-index:0;
+}
+
+/* calculator shell */
+.calc{
+  width:360px;
+  padding:18px;
+  border-radius:40px;
+
+  background:#1c1c1e;
+  box-shadow:
+    0 30px 60px rgba(0,0,0,0.8),
+    inset 0 0 1px rgba(255,255,255,0.1);
+
+  position:relative;
+  z-index:1;
+}
+
+/* display (iPhone style big right aligned) */
+.display{
+  width:100%;
+  height:90px;
+  font-size:48px;
+  text-align:right;
+
+  border:none;
+  outline:none;
+
+  background:transparent;
+  color:white;
+
+  padding:10px 12px;
+  letter-spacing:1px;
+}
+
+/* grid spacing like iOS */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-top:10px;
+}
+
+/* base button (circular iPhone style) */
+button{
+  height:70px;
+  border:none;
+  border-radius:50%;
+
+  font-size:20px;
+  font-weight:500;
+
+  cursor:pointer;
+  transition:0.12s ease;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  user-select:none;
+}
+
+/* number buttons (dark gray circles) */
+button{
+  background:#2c2c2e;
+  color:white;
+}
+
+/* operator buttons  */
+button:nth-child(4n){
+  background:#ff9f0a;
+  color:#000;
+  font-weight:600;
+}
+
+/* scientific buttons (soft gray-blue) */
+button:nth-child(n+17){
+  background:#ff9f0a;
+  color:#000;
+  font-size:14px;
+}
+
+/* AC / special buttons */
+button:nth-last-child(2),
+button:last-child{
+  background:#ff9f0a;
+
+}
+
+/* press animation (very iOS-like feel) */
+button:active{
+  transform:scale(0.88);
+  filter:brightness(1.3);
+}
+
+/* hover glow subtle */
+button:hover{
+  filter:brightness(1.1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="calc">
+
+<input id="display" class="display" readonly>
+
+<div class="grid">
+
+<button onclick="press('7')">7</button>
+<button onclick="press('8')">8</button>
+<button onclick="press('9')">9</button>
+<button onclick="press('/')">÷</button>
+
+<button onclick="press('4')">4</button>
+<button onclick="press('5')">5</button>
+<button onclick="press('6')">6</button>
+<button onclick="press('*')">×</button>
+
+<button onclick="press('1')">1</button>
+<button onclick="press('2')">2</button>
+<button onclick="press('3')">3</button>
+<button onclick="press('-')">−</button>
+
+<button onclick="press('0')">0</button>
+<button onclick="press('.')">.</button>
+<button onclick="calculate()">=</button>
+<button onclick="press('+')">+</button>
+
+<button onclick="func('sin(')">sin</button>
+<button onclick="func('cos(')">cos</button>
+<button onclick="func('tan(')">tan</button>
+<button onclick="func('Math.PI')">π</button>
+
+<button onclick="func('log(')">log</button>
+<button onclick="func('ln(')">ln</button>
+<button onclick="func('sqrt(')">√</button>
+<button onclick="func('**2')">x²</button>
+
+<button onclick="press('(')">(</button>
+<button onclick="press(')')">)</button>
+<button onclick="backspace()">⌫</button>
+<button onclick="clearAll()">AC</button>
+
+</div>
+
+</div>
+
+<script>
+
+const d=document.getElementById("display");
+
+function press(v){
+  d.value+=v;
+}
+
+function func(v){
+  d.value+=v;
+}
+
+function clearAll(){
+  d.value="";
+}
+
+function backspace(){
+  d.value=d.value.slice(0,-1);
+}
+
+/* math preprocessing */
+function prep(e){
+  e=e.replace(/sqrt\(/g,"Math.sqrt(");
+  e=e.replace(/log\(/g,"Math.log10(");
+  e=e.replace(/ln\(/g,"Math.log(");
+  e=e.replace(/sin\(/g,"Math.sin(Math.PI/180*");
+  e=e.replace(/cos\(/g,"Math.cos(Math.PI/180*");
+  e=e.replace(/tan\(/g,"Math.tan(Math.PI/180*");
+  return e;
+}
+
+/* calculate */
+function calculate(){
+  try{
+    let res=Function("return "+prep(d.value))();
+    d.value=res;
+  }catch{
+    d.value="Error";
+  }
+}
+
+/* keyboard support */
+document.addEventListener("keydown",e=>{
+  if("0123456789+-*/().".includes(e.key))
+    press(e.key);
+
+  if(e.key==="Enter")
+    calculate();
+
+  if(e.key==="Backspace"){
+    e.preventDefault();
+    backspace();
+  }
+});
+
+</script>
+
+</body>
+</html>
